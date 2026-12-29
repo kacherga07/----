@@ -63,59 +63,35 @@ struct MenuItem {
 };
 
 
-// Функция создания объекта из строки
-files createfiles(string description) {
+// Функция поиска и извлечения данных из строки
+string takeField(string& description, const regex& pattern,
+                 const string& error) {
 
-    string filename;
-    string date;
-    int size = 0;
-
-    // Регулярные выражения для поиска данных
-    regex namePattern("\"[^\"]+\"");
-    regex datePattern(R"(\d{4}\.\d{2}\.\d{2})");
-    regex sizePattern(R"(\d+)");
-
-    // Переменная для хранения результата поиска
     smatch result;
 
-    // Поиск названия файла
-    if (regex_search(description, result, namePattern)) {
-
-        // Сохраняем найденное название
-        filename = result.str();
-
-        // Удаляем найденное название из исходной строки
-        description = regex_replace(description, namePattern, " ");
-    }
-    else {
-        throw runtime_error("Не найдено название файла");
+    if (!regex_search(description, result, pattern)) {
+        throw runtime_error(error);
     }
 
-    // Поиск даты создания файла
-    if (regex_search(description, result, datePattern)) {
+    string field = result.str();
+    description = regex_replace(description, pattern, " ");
 
-        // Сохраняем найденную дату
-        date = result.str();
+    return field;
+}
 
-        // Удаляем дату из исходной строки
-        description = regex_replace(description, datePattern, " ");
-    }
-    else {
-        throw runtime_error("Не найдена дата создания");
-    }
 
-    // Поиск размера файла
-    if (regex_search(description, result, sizePattern)) {
+// Функция создания объекта из строки
+files createfiles(string description) {
+    static const regex namePattern("\"[^\"]+\"");
+    static const regex datePattern(R"(\d{4}\.\d{2}\.\d{2})");
+    static const regex sizePattern(R"(\d+)");
 
-        // Преобразуем найденную строку в целое число
-        size = stoi(result.str());
-    }
-    else {
-        throw runtime_error("Не найден размер файла");
-    }
+    string name = takeField(description, namePattern, "Не найдено имя");
+    string date = takeField(description, datePattern, "Не найдена дата");
+    int size = stoi(takeField(description, sizePattern, "Не найден размер"));
 
-    // Создаём и возвращаем объект класса files
-    return files(filename, date, size);
+    name = name.substr(1, name.size() - 2);
+    return files(name, date, size);
 }
 
 
