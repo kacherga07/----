@@ -94,6 +94,52 @@ files createfiles(string description) {
     return files(name, date, size);
 }
 
+// Создание и добавление объекта в вектор
+void addFile(vector<files>& fileList, const string& description) {
+    try {
+        files obj = createfiles(description);
+        fileList.push_back(obj);
+    }
+    catch (const exception& e) {
+        cerr << "Ошибка: " << e.what() << endl;
+    }
+}
+
+
+// Чтение данных из файла
+vector<files> readFiles(ifstream& inputFile) {
+    vector<files> fileList;
+    string description;
+
+    while (getline(inputFile, description)) {
+        addFile(fileList, description);
+    }
+
+    return fileList;
+}
+
+// Создание и добавление объекта в вектор
+void addFile(vector<files>& fileList, const string& description) {
+    try {
+        files obj = createfiles(description);
+        fileList.push_back(obj);
+    }
+    catch (const exception& e) {
+        cerr << "Ошибка: " << e.what() << endl;
+    }
+}
+
+// Чтение данных из файла
+vector<files> readFiles(ifstream& inputFile) {
+    vector<files> fileList;
+    string description;
+
+    while (getline(inputFile, description)) {
+        addFile(fileList, description);
+    }
+
+    return fileList;
+}
 
 int main() {
 
@@ -106,28 +152,8 @@ int main() {
         return 1;
     }
 
-    // Вектор для хранения объектов класса files
-    vector<files> fileList;
-
-    // Переменная для хранения прочитанной строки
-    string description;
-
-    // Построчно читаем входной файл
-    while (getline(inputFile, description)) {
-
-        try {
-            // Создаём объект из строки
-            files obj = createfiles(description);
-
-            // Добавляем объект в вектор
-            fileList.push_back(obj);
-        }
-
-        catch (const exception& e) {
-            // Выводим сообщение об ошибке
-            cerr << "Ошибка: " << e.what() << endl;
-        }
-    }
+    // Получаем вектор объектов из файла
+    vector<files> fileList = readFiles(inputFile);
 
     // Закрываем входной файл
     inputFile.close();
