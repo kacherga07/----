@@ -141,6 +141,46 @@ vector<files> readFiles(ifstream& inputFile) {
     return fileList;
 }
 
+// Меню выбора сортировки
+const map<int, MenuItem> menu = {
+    {1, {"По размеру файла", 1}},
+    {2, {"По дате создания", 2}},
+    {3, {"Без сортировки", 0}}
+};
+
+
+// Функция вывода меню
+void showMenu() {
+    cout << "Выберите метод сортировки:" << endl;
+
+    for (const auto& item : menu) {
+        cout << item.first << ") " << item.second.name << endl;
+    }
+}
+
+
+// Функция получения выбора пользователя
+int getChoice() {
+    int choice;
+    cout << "Введите номер способа сортировки файлов: ";
+
+    if (!(cin >> choice) || menu.count(choice) == 0) {
+        cerr << "Такого пункта меню нет" << endl;
+        return -1;
+    }
+    return menu.at(choice).type;
+}
+
+
+// Функция сортировки файлов
+void sortFiles(vector<files>& fileList, int type) {
+    files::sort_type = type;
+
+    if (files::sort_type != 0) {
+        sort(fileList.begin(), fileList.end());
+    }
+}
+
 int main() {
 
     // Открываем файл для чтения
