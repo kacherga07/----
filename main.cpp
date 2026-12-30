@@ -105,29 +105,6 @@ vector<File> readFile(ifstream& inputFile) {
     return fileList;
 }
 
-// Создание и добавление объекта в вектор
-void addFile(vector<File>& fileList, const string& description) {
-    try {
-        File obj = createFile(description);
-        fileList.push_back(obj);
-    }
-    catch (const exception& e) {
-        cerr << "Ошибка: " << e.what() << endl;
-    }
-}
-
-// Чтение данных из файла
-vector<File> readFile(ifstream& inputFile) {
-    vector<File> fileList;
-    string description;
-
-    while (getline(inputFile, description)) {
-        addFile(fileList, description);
-    }
-
-    return fileList;
-}
-
 // Меню выбора сортировки
 const map<int, MenuItem> menu = {
     {1, {"По размеру файла", 1}},
