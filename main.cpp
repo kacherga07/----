@@ -10,50 +10,45 @@
 using namespace std;
 
 // Класс для хранения информации о файле
-class files {
+class File {
 private:
-    string file_name;       // Название файла
-    string creation_date;   // Дата создания
+    string fileName;       // Название файла
+    string creationDate;   // Дата создания
     int size;               // Размер файла в байтах
 
 public:
     // Общая переменная для всех объектов класса
     // Определяет, по какому параметру сравнивать файлы
-    static int sort_type;
+    static int sortType;
 
     // Конструктор класса
-    files(string filename, string date, int file_size) {
-        file_name = filename;
-        creation_date = date;
+    File(string filename, string date, int file_size) {
+        fileName = filename;
+        creationDate = date;
         size = file_size;
     }
 
     // Метод вывода информации о файле
     void display() const {
-        cout << "Имя файла: " << file_name << "\t";
-        cout << "Дата создания: " << creation_date << "\t";
+        cout << "Имя файла: " << fileName << "\t";
+        cout << "Дата создания: " << creationDate << "\t";
         cout << "Размер: " << size << " байт" << endl;
     }
 
-    // Перегрузка оператора сравнения
-    bool operator<(const files& other) const {
-
-        // Сортировка по размеру от большего к меньшему
-        if (sort_type == 1) {
+    // Сравнение объектов по выбранному параметру
+    bool operator<(const File& other) const {
+        if (sortType == 1) {
             return size > other.size;
         }
-
-        // Сортировка по дате от старых к новым
-        if (sort_type == 2) {
-            return creation_date < other.creation_date;
+        if (sortType == 2) {
+            return creationDate < other.creationDate;
         }
-
         return false;
     }
 };
 
 // Изначально сортировка отключена
-int files::sort_type = 0;
+int File::sortType = 0;
 
 
 // Структура для хранения одного пункта меню
@@ -62,42 +57,34 @@ struct MenuItem {
     int type;       // Тип сортировки
 };
 
-
-// Функция поиска и извлечения данных из строки
+// Извлечение свойства из строки
 string takeField(string& description, const regex& pattern,
                  const string& error) {
-
     smatch result;
-
     if (!regex_search(description, result, pattern)) {
         throw runtime_error(error);
     }
-
     string field = result.str();
     description = regex_replace(description, pattern, " ");
-
     return field;
 }
 
-
-// Функция создания объекта из строки
-files createfiles(string description) {
+// Создание объекта из строки
+File createFile(string description) {
     static const regex namePattern("\"[^\"]+\"");
     static const regex datePattern(R"(\d{4}\.\d{2}\.\d{2})");
     static const regex sizePattern(R"(\d+)");
-
     string name = takeField(description, namePattern, "Не найдено имя");
     string date = takeField(description, datePattern, "Не найдена дата");
     int size = stoi(takeField(description, sizePattern, "Не найден размер"));
-
     name = name.substr(1, name.size() - 2);
-    return files(name, date, size);
+    return File(name, date, size);
 }
 
 // Создание и добавление объекта в вектор
-void addFile(vector<files>& fileList, const string& description) {
+void addFile(vector<File>& fileList, const string& description) {
     try {
-        files obj = createfiles(description);
+        File obj = createFile(description);
         fileList.push_back(obj);
     }
     catch (const exception& e) {
@@ -107,8 +94,8 @@ void addFile(vector<files>& fileList, const string& description) {
 
 
 // Чтение данных из файла
-vector<files> readFiles(ifstream& inputFile) {
-    vector<files> fileList;
+vector<File> readFile(ifstream& inputFile) {
+    vector<File> fileList;
     string description;
 
     while (getline(inputFile, description)) {
@@ -119,9 +106,9 @@ vector<files> readFiles(ifstream& inputFile) {
 }
 
 // Создание и добавление объекта в вектор
-void addFile(vector<files>& fileList, const string& description) {
+void addFile(vector<File>& fileList, const string& description) {
     try {
-        files obj = createfiles(description);
+        File obj = createFile(description);
         fileList.push_back(obj);
     }
     catch (const exception& e) {
@@ -130,8 +117,8 @@ void addFile(vector<files>& fileList, const string& description) {
 }
 
 // Чтение данных из файла
-vector<files> readFiles(ifstream& inputFile) {
-    vector<files> fileList;
+vector<File> readFile(ifstream& inputFile) {
+    vector<File> fileList;
     string description;
 
     while (getline(inputFile, description)) {
@@ -159,86 +146,62 @@ void showMenu() {
 }
 
 
-// Функция получения выбора пользователя
+// Получение и проверка выбора пользователя
 int getChoice() {
     int choice;
     cout << "Введите номер способа сортировки файлов: ";
-
     if (!(cin >> choice) || menu.count(choice) == 0) {
-        cerr << "Такого пункта меню нет" << endl;
-        return -1;
+        throw runtime_error("Такого пункта меню нет");
     }
     return menu.at(choice).type;
 }
 
 
 // Функция сортировки файлов
-void sortFiles(vector<files>& fileList, int type) {
-    files::sort_type = type;
+void sortFile(vector<File>& fileList, int type) {
+    File::sortType = type;
 
-    if (files::sort_type != 0) {
+    if (File::sortType != 0) {
         sort(fileList.begin(), fileList.end());
     }
 }
 
-int main() {
-
-    // Открываем файл для чтения
+// Открытие файла и загрузка данных
+vector<File> loadFile() {
     ifstream inputFile("in.txt");
-
-    // Проверяем успешность открытия файла
     if (!inputFile.is_open()) {
-        cerr << "Ошибка открытия файла" << endl;
-        return 1;
+        throw runtime_error("Ошибка открытия файла");
     }
-
-    // Получаем вектор объектов из файла
-    vector<files> fileList = readFiles(inputFile);
-
-    // Закрываем входной файл
+    vector<File> fileList = readFile(inputFile);
     inputFile.close();
+    return fileList;
+}
 
 
-    // Создаём меню выбора сортировки
-    // Ключ - номер пункта меню
-    // Значение - название и тип сортировки
-    map<int, MenuItem> menu = {
-        {1, {"По размеру файла", 1}},
-        {2, {"По дате создания", 2}},
-        {3, {"Без сортировки", 0}}
-    };
-
-    cout << "Выберите метод сортировки:" << endl;
-
-    // Выводим все пункты меню
-    for (const auto& item : menu) {
-        cout << item.first << ") "
-             << item.second.name << endl;
-    }
-
-    // Ввод выбора пользователя
-    int choice;
-
-    cout << "Введите номер способа сортировки файлов: ";
-
-    // Проверяем, что введено число и такой пункт существует
-    if (!(cin >> choice) || menu.count(choice) == 0) {
-        cerr << "Такого пункта меню нет" << endl;
-        return 1;
-    }
-
-    // Устанавливаем выбранный тип сортировки
-    files::sort_type = menu.at(choice).type;
-
-    // Если выбрана сортировка, сортируем вектор
-    if (files::sort_type != 0) {
-        sort(fileList.begin(), fileList.end());
-    }
-
-    // Выводим все объекты на экран
+// Вывод всех объектов на экран
+void printFile(const vector<File>& fileList) {
     for (const auto& file : fileList) {
         file.display();
     }
+}
 
+
+// Основная последовательность действий программы
+void run() {
+    vector<File> fileList = loadFile();
+    showMenu();
+    int type = getChoice();
+    sortFile(fileList, type);
+    printFile(fileList);
+}
+
+int main() {
+    try {
+        run();
+    }
+    catch (const exception& e) {
+        cerr << e.what() << endl;
+        return 1;
+    }
     return 0;
 }
